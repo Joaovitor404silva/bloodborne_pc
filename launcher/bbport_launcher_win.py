@@ -52,6 +52,8 @@ VERSION_TEXT = f'{VERSION} beta {BETA}' if BETA else VERSION
 # an engine without path tracing.
 RT_VERSION = 'pt2.4'
 RT_REPO = 'Joaovitor404silva/bloodborne-pc-path-tracing'
+# Updates off in this build: no check when the launcher opens, no Check for updates or Other versions buttons.
+UPDATES = False
 # Path tracing on by default (the variables the pt2 installer wrote into Extra variables); Extra variables
 # still override each one, e.g. BB_RT=0.
 RT_ENV = {'BB_RT': '1', 'BB_RT_DIRECT': '1', 'BB_RT_GI': '1', 'BB_RT_COMPACT': '0', 'BB_RT_REFIT_BUDGET': '0',
@@ -1613,7 +1615,7 @@ class Launcher(bbport_setup.SetupMixin, bbport_help.HelpMixin, bbport_search.Sea
         root.after(300, self.poll_trophies)
         root.after(800, self.temporary_warning)
         threading.Thread(target=self.detect_gpu, daemon=True).start()
-        if self.app.get('check_updates', True) and not COOP_TEST:
+        if UPDATES and self.app.get('check_updates', True) and not COOP_TEST:
             threading.Thread(target=self.check_update, daemon=True).start()
 
     def temporary_warning(self):
@@ -5134,8 +5136,9 @@ class Launcher(bbport_setup.SetupMixin, bbport_help.HelpMixin, bbport_search.Sea
                                _('Launcher options, performance switches and diagnostics.',
                                  'Настройки лаунчера, производительность и диагностика.'))
         self.section(f, _('Launcher', 'Лаунчер'), top=4)
-        self.check(f, 'check_updates', 'app', _('Check for updates when the launcher opens',
-                                                'Проверять обновления при открытии лаунчера'))
+        if UPDATES:
+            self.check(f, 'check_updates', 'app', _('Check for updates when the launcher opens',
+                                                    'Проверять обновления при открытии лаунчера'))
         holder = ttk.Frame(f)
         holder.grid(row=self.next_row(f), column=0, columnspan=2, sticky='w', pady=(10, 0))
         button = ttk.Button(holder, text=_('Port folder', 'Папка порта'), command=lambda: self.open_path(DATA_DIR))
@@ -5149,10 +5152,11 @@ class Launcher(bbport_setup.SetupMixin, bbport_help.HelpMixin, bbport_search.Sea
         # search finds them there, a page of both views), the shader cache also in Help's black screen topic.
         holder = ttk.Frame(f)
         holder.grid(row=self.next_row(f), column=0, columnspan=2, sticky='w', pady=(10, 0))
-        ttk.Button(holder, text=_('Check for updates', 'Проверить обновления'), command=self.check_update_now).pack(
-            side='left')
-        ttk.Button(holder, text=_('Other versions…', 'Другие версии…'), command=self.choose_version).pack(
-            side='left', padx=(6, 0))
+        if UPDATES:
+            ttk.Button(holder, text=_('Check for updates', 'Проверить обновления'), command=self.check_update_now).pack(
+                side='left')
+            ttk.Button(holder, text=_('Other versions…', 'Другие версии…'), command=self.choose_version).pack(
+                side='left', padx=(6, 0))
         ttk.Label(holder, text=f'v{VERSION_TEXT}', style='Muted.TLabel').pack(side='left', padx=10)
         holder = ttk.Frame(f)
         holder.grid(row=self.next_row(f), column=0, columnspan=2, sticky='we', pady=(10, 0))
@@ -6282,6 +6286,8 @@ class Launcher(bbport_setup.SetupMixin, bbport_help.HelpMixin, bbport_search.Sea
     def check_update(self, manual=False):
         """Helper thread: asks GitHub for the newest release (and a beta for the next beta) and offers it. Asked by
         the button, it always answers: a broken reply (BadStatusLine) ended the thread without a word."""
+        if not UPDATES:
+            return
         try:
             offer = update_to_offer()
         except Exception as failure:

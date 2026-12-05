@@ -817,14 +817,15 @@ class HelpMixin:
         self.index_entry(button, _('Clear the shader cache'), hint, key='button:shader_cache')
         versions = tk.Frame(card, bg=theme.CARD)
         versions.pack(fill='x', pady=(px(8), 0))
-        button = ttk.Button(versions, text=_('Check for updates', 'Проверить обновления'), style='Card.TButton',
-                            command=self.check_update_now)
-        button.pack(side='left')
-        self.index_entry(button, _('Check for updates', 'Проверить обновления'), key='button:updates')
-        button = ttk.Button(versions, text=_('Other versions…', 'Другие версии…'), style='Card.TButton',
-                            command=self.choose_version)
-        button.pack(side='left', padx=(px(8), 0))
-        self.index_entry(button, _('Other versions…', 'Другие версии…'), key='button:versions')
+        if L.UPDATES:
+            button = ttk.Button(versions, text=_('Check for updates', 'Проверить обновления'), style='Card.TButton',
+                                command=self.check_update_now)
+            button.pack(side='left')
+            self.index_entry(button, _('Check for updates', 'Проверить обновления'), key='button:updates')
+            button = ttk.Button(versions, text=_('Other versions…', 'Другие версии…'), style='Card.TButton',
+                                command=self.choose_version)
+            button.pack(side='left', padx=(px(8), 0))
+            self.index_entry(button, _('Other versions…', 'Другие версии…'), key='button:versions')
         tk.Label(versions, text=_('Installed: v{}', 'Установлена: v{}').format(L.VERSION_TEXT),
                  bg=theme.CARD, fg=theme.MUTED, font=(theme.BODY, 9)).pack(side='left', padx=(px(12), 0))
         self.link_row(f, _('Set everything up again, step by step.'), None, _('Repeat the setup'), self.open_setup)
